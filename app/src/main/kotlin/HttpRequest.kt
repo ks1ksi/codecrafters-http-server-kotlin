@@ -1,17 +1,18 @@
 class HttpRequest(
     val method: String,
     val target: String,
-    val httpVersion: String,
     val headers: Map<String, String>,
     val body: String,
 ) {
     override fun toString() =
-        """
-        method: $method
-        target: $target
-        headers: ${headers.map { "${it.key}: ${it.value}" }.joinToString()}
-        body: $body
-        """.trimIndent()
+        buildString {
+            append("$method $target HTTP/1.1\r\n")
+            headers.forEach { (key, value) ->
+                append("$key: $value\r\n")
+            }
+            append("\r\n")
+            append(body)
+        }
 
     companion object {
         fun fromString(string: String): HttpRequest {
@@ -29,7 +30,6 @@ class HttpRequest(
             return HttpRequest(
                 method = method,
                 target = target,
-                httpVersion = httpVersion,
                 headers = headers,
                 body = body,
             )

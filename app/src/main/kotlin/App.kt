@@ -19,9 +19,6 @@ fun main() {
             "/echo/{message}",
         )
 
-    val ok = "HTTP/1.1 200 OK\r\n\r\n"
-    val notFound = "HTTP/1.1 404 Not Found\r\n\r\n"
-
     serverSocket.use {
         val clientSocket = it.accept()
         clientSocket.use {
@@ -37,9 +34,9 @@ fun main() {
             println("request: $request")
 
             if (allowSet.contains(request.target)) {
-                output.write(ok.toByteArray())
+                output.write(HttpResponse.ok().toString().toByteArray())
             } else {
-                output.write(notFound.toByteArray())
+                output.write(HttpResponse.notFound().toString().toByteArray())
             }
             output.flush()
         }
