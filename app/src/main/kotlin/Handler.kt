@@ -3,6 +3,7 @@ class Handler {
         mapOf<String, (HttpRequest) -> HttpResponse>(
             "/" to ::rootHandler,
             "/echo/{message}" to ::echoHandler,
+            "/user-agent" to ::userAgentHandler,
         )
 
     fun rootHandler(httpRequest: HttpRequest): HttpResponse =
@@ -24,6 +25,18 @@ class Handler {
                             .toString(),
                 ),
         )
+
+    fun userAgentHandler(httpRequest: HttpRequest): HttpResponse {
+        val body = httpRequest.headers.getOrDefault("User-Agent", "")
+        return HttpResponse.ok(
+            body = body,
+            headers =
+                mapOf(
+                    "Content-Type" to "text/plain",
+                    "Content-Length" to body.length.toString(),
+                ),
+        )
+    }
 
     fun handle(request: HttpRequest): HttpResponse {
         val target = request.target
