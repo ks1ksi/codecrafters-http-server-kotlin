@@ -1,6 +1,7 @@
 class HttpRequest(
     val method: String,
     val target: String,
+    val httpVersion: String,
     val headers: Map<String, String>,
     val body: String,
 ) {
@@ -14,26 +15,21 @@ class HttpRequest(
 
     companion object {
         fun fromString(string: String): HttpRequest {
-            val items = string.split("\r\n")
-            val requestLines = items[0].split(" ")
+            val (nonBody, body) = string.split("\r\n\r\n", limit = 2)
+            val (requestLine, header) = nonBody.split("\r\n", limit = 2)
+            val (method, target, httpVersion) = requestLine.split(" ", limit = 3)
             val headers =
-                if (items.size > 1) {
-                    items[1].split("\n").associate {
-                        val (key, value) = it.split(":")
-                        key to value.trim()
+                header
+                    .lines()
+                    .associate {
+                        val (key, value) = it.split(": ", limit = 2)
+                        key to value
                     }
-                } else {
-                    emptyMap()
-                }
-            val body =
-                if (items.size > 2) {
-                    items[2]
-                } else {
-                    string
-                }
+
             return HttpRequest(
-                method = requestLines[0],
-                target = requestLines[1],
+                method = method,
+                target = target,
+                httpVersion = httpVersion,
                 headers = headers,
                 body = body,
             )
