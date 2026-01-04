@@ -16,6 +16,7 @@ fun main() {
     val allowSet =
         setOf(
             "/",
+            "/echo/{message}",
         )
 
     val ok = "HTTP/1.1 200 OK\r\n\r\n"
@@ -32,7 +33,7 @@ fun main() {
             input.read(buffer)
             val text = buffer.toString(Charset.defaultCharset())
 
-            val request = parseHttpRequest(text)
+            val request = HttpRequest.fromString(text)
             println("request: $request")
 
             if (allowSet.contains(request.target)) {
