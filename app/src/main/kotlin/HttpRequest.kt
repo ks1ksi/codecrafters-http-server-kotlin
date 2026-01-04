@@ -4,6 +4,8 @@ class HttpRequest(
     val headers: Map<String, String>,
     val body: String,
 ) {
+    val attributes = mutableMapOf<String, String>()
+
     override fun toString() =
         buildString {
             append("$method $target HTTP/1.1\r\n")

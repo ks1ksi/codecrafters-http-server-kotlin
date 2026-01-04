@@ -13,11 +13,7 @@ fun main() {
             reuseAddress = true
         }
 
-    val allowSet =
-        setOf(
-            "/",
-            "/echo/{message}",
-        )
+    val handler = Handler()
 
     serverSocket.use {
         val clientSocket = it.accept()
@@ -31,13 +27,9 @@ fun main() {
             val text = buffer.toString(Charset.defaultCharset())
 
             val request = HttpRequest.fromString(text)
-            println("request: $request")
+            val response = handler.handle(request)
+            output.write(response.toString().toByteArray())
 
-            if (allowSet.contains(request.target)) {
-                output.write(HttpResponse.ok().toString().toByteArray())
-            } else {
-                output.write(HttpResponse.notFound().toString().toByteArray())
-            }
             output.flush()
         }
     }
