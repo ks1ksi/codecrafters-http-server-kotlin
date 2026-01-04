@@ -14,7 +14,15 @@ class Handler {
     fun echoHandler(httpRequest: HttpRequest): HttpResponse =
         HttpResponse.ok(
             body = httpRequest.attributes.getOrDefault("message", ""),
-            headers = mapOf("Content-Type" to "text/plain"),
+            headers =
+                mapOf(
+                    "Content-Type" to "text/plain",
+                    "Content-Length" to
+                        httpRequest.attributes
+                            .getOrDefault("message", "")
+                            .length
+                            .toString(),
+                ),
         )
 
     fun handle(request: HttpRequest): HttpResponse {
