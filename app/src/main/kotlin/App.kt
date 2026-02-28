@@ -18,60 +18,47 @@ fun main(args: Array<String>) {
         runCatching { args[args.indexOf("--directory") + 1] }
             .getOrElse { "/tmp" }
 
-    val handler =
-        Handler(
+    val generalHandler =
+        GeneralHandler(
             directory = directory,
         )
 
-    val supportsEncoding =
-        setOf(
-            "gzip",
+    val handler =
+        GzipCompressProxyHandler(
+            handler = generalHandler,
         )
 
     serverSocket.use {
         while (true) {
             val clientSocket = it.accept()
             CompletableFuture.runAsync {
-                clientSocket.use {
-                    println("Accepted connection from ${clientSocket.inetAddress.hostAddress}:${clientSocket.port}")
+                runCatching {
+                    clientSocket.use {
+                        println("Accepted connection from ${clientSocket.inetAddress.hostAddress}:${clientSocket.port}")
 
-                    val input = clientSocket.getInputStream()
-                    val output = clientSocket.getOutputStream()
-                    val buffer = ByteArray(1024)
-                    val size = input.read(buffer)
-                    val text =
-                        String(
-                            buffer,
-                            0,
-                            size,
-                            Charset.forName("UTF-8"),
-                        )
+                        val input = clientSocket.getInputStream()
+                        val output = clientSocket.getOutputStream()
+                        val buffer = ByteArray(1024)
+                        val size = input.read(buffer)
+                        val text =
+                            String(
+                                buffer,
+                                0,
+                                size,
+                                Charset.forName("UTF-8"),
+                            )
 
-                    val request = HttpRequest.fromString(text)
-                    println("request: $request")
+                        val request = HttpRequest.fromString(text)
+                        println("request: $request")
 
-                    val encodings =
-                        request.headers["Accept-Encoding"]
-                            ?.split(",")
-                            ?.map { it.trim() }
-                            ?.toSet()
-                            ?: emptySet()
+                        val response = handler.handle(request)
+                        println("response: $response")
 
-                    if (encodings.isNotEmpty()) {
-                        println("Client supports encodings: $encodings")
+                        output.write(response.getBytes())
+                        output.flush()
                     }
-
-                    val response = handler.handle(request)
-
-                    if (encodings.any { supportsEncoding.contains(it) }) {
-                        val encoding = encodings.first { supportsEncoding.contains(it) }
-                        response.headers["Content-Encoding"] = encoding
-                    }
-
-                    println("response: $response")
-
-                    output.write(response.getBytes())
-                    output.flush()
+                }.onFailure { e ->
+                    println("Error handling client connection: ${e.message}")
                 }
             }
         }

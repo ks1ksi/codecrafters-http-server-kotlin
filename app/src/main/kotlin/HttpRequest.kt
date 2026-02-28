@@ -2,7 +2,7 @@ class HttpRequest(
     val method: HttpMethod,
     val target: String,
     val headers: Map<String, String>,
-    val body: String,
+    var body: String,
 ) {
     val attributes = mutableMapOf<String, String>()
 

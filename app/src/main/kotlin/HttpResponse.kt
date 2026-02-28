@@ -1,7 +1,7 @@
 class HttpResponse(
     val statusCode: HttpStatusCode,
-    val body: String,
     val headers: MutableMap<String, String>,
+    var body: String,
 ) {
     companion object {
         fun ok(
