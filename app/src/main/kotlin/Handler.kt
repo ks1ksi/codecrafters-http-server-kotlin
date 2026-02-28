@@ -1,7 +1,9 @@
 import java.nio.file.Files
 import kotlin.io.path.Path
 
-class Handler {
+class Handler(
+    val directory: String,
+) {
     val handlerMapping =
         mapOf<String, (HttpRequest) -> HttpResponse>(
             "/" to ::rootHandler,
@@ -43,7 +45,11 @@ class Handler {
     }
 
     fun fileHandler(httpRequest: HttpRequest): HttpResponse {
-        val path = Path("/tmp", httpRequest.attributes.getOrDefault("filePath", ""))
+        val path =
+            Path(
+                this.directory,
+                httpRequest.attributes.getOrDefault("filePath", ""),
+            )
 
         println("File path: $path")
 

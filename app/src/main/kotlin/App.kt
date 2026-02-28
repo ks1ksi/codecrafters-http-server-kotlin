@@ -2,7 +2,7 @@ import java.net.ServerSocket
 import java.nio.charset.Charset
 import java.util.concurrent.CompletableFuture
 
-fun main() {
+fun main(args: Array<String>) {
     // You can use print statements as follows for debugging, they'll be visible when running tests.
     println("Logs from your program will appear here!")
 
@@ -14,7 +14,14 @@ fun main() {
             reuseAddress = true
         }
 
-    val handler = Handler()
+    val directory =
+        runCatching { args[args.indexOf("--directory") + 1] }
+            .getOrElse { "/tmp" }
+
+    val handler =
+        Handler(
+            directory = directory,
+        )
 
     serverSocket.use {
         while (true) {
