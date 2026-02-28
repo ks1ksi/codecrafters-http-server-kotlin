@@ -1,22 +1,14 @@
-enum class HttpStatusCode {
-    OK(200),
-    CREATED(201),
-    ACCEPTED(202),
-    NO_CONTENT(204),
-    BAD_REQUEST(400),
-    UNAUTHORIZED(401),
-    FORBIDDEN(403),
-    NOT_FOUND(404),
-    INTERNAL_SERVER_ERROR(500),
-    ;
-
-    val code: Int
-    val description =
-        name.split("_").joinToString(" ") {
-            it[0] + it.substring(1).lowercase()
-        }
-
-    constructor(code: Int) {
-        this.code = code
-    }
+enum class HttpStatusCode(
+    val code: Int,
+    val description: String,
+) {
+    OK(200, "OK"),
+    CREATED(201, "Created"),
+    ACCEPTED(202, "Accepted"),
+    NO_CONTENT(204, "No Content"),
+    BAD_REQUEST(400, "Bad Request"),
+    UNAUTHORIZED(401, "Unauthorized"),
+    FORBIDDEN(403, "Forbidden"),
+    NOT_FOUND(404, "Not Found"),
+    INTERNAL_SERVER_ERROR(500, "Internal Server Error"),
 }
