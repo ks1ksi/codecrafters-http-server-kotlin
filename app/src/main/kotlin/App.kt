@@ -33,13 +33,22 @@ fun main(args: Array<String>) {
                     val input = clientSocket.getInputStream()
                     val output = clientSocket.getOutputStream()
                     val buffer = ByteArray(1024)
-                    input.read(buffer)
-                    val text = buffer.toString(Charset.defaultCharset())
+                    val size = input.read(buffer)
+                    val text =
+                        String(
+                            buffer,
+                            0,
+                            size,
+                            Charset.forName("UTF-8"),
+                        )
 
                     val request = HttpRequest.fromString(text)
-                    val response = handler.handle(request)
-                    output.write(response.toString().toByteArray())
+                    println("request: $request")
 
+                    val response = handler.handle(request)
+                    println("response: $response")
+
+                    output.write(response.getBytes())
                     output.flush()
                 }
             }

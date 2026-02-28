@@ -41,6 +41,8 @@ class HttpResponse(
         )
     }
 
+    fun getBytes() = toString().toByteArray()
+
     override fun toString() =
         buildString {
             append("HTTP/1.1 ${statusCode.code} ${statusCode.description}\r\n")
