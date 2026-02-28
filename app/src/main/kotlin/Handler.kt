@@ -1,9 +1,13 @@
+import java.nio.file.Files
+import kotlin.io.path.Path
+
 class Handler {
     val handlerMapping =
         mapOf<String, (HttpRequest) -> HttpResponse>(
             "/" to ::rootHandler,
             "/echo/{message}" to ::echoHandler,
             "/user-agent" to ::userAgentHandler,
+            "/files/{filePath}" to ::fileHandler,
         )
 
     fun rootHandler(httpRequest: HttpRequest): HttpResponse =
@@ -34,6 +38,24 @@ class Handler {
                 mapOf(
                     "Content-Type" to "text/plain",
                     "Content-Length" to body.length.toString(),
+                ),
+        )
+    }
+
+    fun fileHandler(httpRequest: HttpRequest): HttpResponse {
+        val path = Path("/tmp", httpRequest.attributes.getOrDefault("filePath", ""))
+
+        println("File path: $path")
+
+        return HttpResponse.ok(
+            body =
+                Files.readAllBytes(path).toString(
+                    Charsets.UTF_8,
+                ),
+            headers =
+                mapOf(
+                    "Content-Type" to "application/octet-stream",
+                    "Content-Length" to Files.size(path).toString(),
                 ),
         )
     }
