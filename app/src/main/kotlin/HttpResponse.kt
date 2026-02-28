@@ -43,7 +43,7 @@ class HttpResponse(
 
     override fun toString() =
         buildString {
-            append("HTTP/1.1 ${statusCode.code} ${statusCode.name}\r\n")
+            append("HTTP/1.1 ${statusCode.code} ${statusCode.description}\r\n")
             headers.forEach { (key, value) ->
                 append("$key: $value\r\n")
             }

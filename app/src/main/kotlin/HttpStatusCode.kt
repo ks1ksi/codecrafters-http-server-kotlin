@@ -11,6 +11,10 @@ enum class HttpStatusCode {
     ;
 
     val code: Int
+    val description =
+        name.split("_").joinToString(" ") {
+            it[0] + it.substring(1).lowercase()
+        }
 
     constructor(code: Int) {
         this.code = code
