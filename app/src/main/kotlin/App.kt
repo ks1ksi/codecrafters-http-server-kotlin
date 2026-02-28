@@ -23,6 +23,11 @@ fun main(args: Array<String>) {
             directory = directory,
         )
 
+    val supportsEncoding =
+        setOf(
+            "gzip",
+        )
+
     serverSocket.use {
         while (true) {
             val clientSocket = it.accept()
@@ -45,7 +50,18 @@ fun main(args: Array<String>) {
                     val request = HttpRequest.fromString(text)
                     println("request: $request")
 
+                    val encoding = request.headers["Accept-Encoding"]
+
+                    if (encoding != null) {
+                        println("Accept-Encoding: $encoding")
+                    }
+
                     val response = handler.handle(request)
+
+                    if (encoding != null && supportsEncoding.contains(encoding)) {
+                        response.headers["Content-Encoding"] = encoding
+                    }
+
                     println("response: $response")
 
                     output.write(response.getBytes())

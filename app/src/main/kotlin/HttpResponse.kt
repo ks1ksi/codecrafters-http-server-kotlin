@@ -1,12 +1,12 @@
 class HttpResponse(
     val statusCode: HttpStatusCode,
     val body: String,
-    val headers: Map<String, String>,
+    val headers: MutableMap<String, String>,
 ) {
     companion object {
         fun ok(
             body: String = "",
-            headers: Map<String, String> = emptyMap(),
+            headers: MutableMap<String, String> = HashMap(),
         ) = HttpResponse(
             statusCode = HttpStatusCode.OK,
             body = body,
@@ -15,7 +15,7 @@ class HttpResponse(
 
         fun created(
             body: String = "",
-            headers: Map<String, String> = emptyMap(),
+            headers: MutableMap<String, String> = HashMap(),
         ) = HttpResponse(
             statusCode = HttpStatusCode.CREATED,
             body = body,
@@ -24,7 +24,7 @@ class HttpResponse(
 
         fun notFound(
             body: String = "",
-            headers: Map<String, String> = emptyMap(),
+            headers: MutableMap<String, String> = HashMap(),
         ) = HttpResponse(
             statusCode = HttpStatusCode.NOT_FOUND,
             body = body,
@@ -33,7 +33,7 @@ class HttpResponse(
 
         fun internalServerError(
             body: String = "",
-            headers: Map<String, String> = emptyMap(),
+            headers: MutableMap<String, String> = HashMap(),
         ) = HttpResponse(
             statusCode = HttpStatusCode.INTERNAL_SERVER_ERROR,
             body = body,

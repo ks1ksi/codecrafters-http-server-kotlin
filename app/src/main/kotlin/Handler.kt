@@ -16,14 +16,14 @@ class Handler(
     fun rootHandler(httpRequest: HttpRequest): HttpResponse =
         HttpResponse.ok(
             body = "",
-            headers = mapOf("Content-Type" to "text/plain"),
+            headers = mutableMapOf("Content-Type" to "text/plain"),
         )
 
     fun echoHandler(httpRequest: HttpRequest): HttpResponse =
         HttpResponse.ok(
             body = httpRequest.attributes.getOrDefault("message", ""),
             headers =
-                mapOf(
+                mutableMapOf(
                     "Content-Type" to "text/plain",
                     "Content-Length" to
                         httpRequest.attributes
@@ -38,7 +38,7 @@ class Handler(
         return HttpResponse.ok(
             body = body,
             headers =
-                mapOf(
+                mutableMapOf(
                     "Content-Type" to "text/plain",
                     "Content-Length" to body.length.toString(),
                 ),
@@ -64,7 +64,7 @@ class Handler(
                     Charsets.UTF_8,
                 ),
             headers =
-                mapOf(
+                mutableMapOf(
                     "Content-Type" to "application/octet-stream",
                     "Content-Length" to Files.size(path).toString(),
                 ),
@@ -86,10 +86,7 @@ class Handler(
             return HttpResponse.internalServerError()
         }
 
-        return HttpResponse.created(
-            body = "",
-            headers = emptyMap(),
-        )
+        return HttpResponse.created()
     }
 
     fun handle(request: HttpRequest): HttpResponse {
