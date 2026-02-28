@@ -46,6 +46,7 @@ class GzipCompressProxyHandler(
             response.body =
                 getEncodingFunction(encodingType)?.invoke(response.body) ?: response.body
             response.headers["Content-Encoding"] = encodingType
+            response.headers["Content-Length"] = response.body.size.toString()
         }
 
         return response
