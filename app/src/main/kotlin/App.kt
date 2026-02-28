@@ -50,15 +50,21 @@ fun main(args: Array<String>) {
                     val request = HttpRequest.fromString(text)
                     println("request: $request")
 
-                    val encoding = request.headers["Accept-Encoding"]
+                    val encodings =
+                        request.headers["Accept-Encoding"]
+                            ?.split(",")
+                            ?.map { it.trim() }
+                            ?.toSet()
+                            ?: emptySet()
 
-                    if (encoding != null) {
-                        println("Accept-Encoding: $encoding")
+                    if (encodings.isNotEmpty()) {
+                        println("Client supports encodings: $encodings")
                     }
 
                     val response = handler.handle(request)
 
-                    if (encoding != null && supportsEncoding.contains(encoding)) {
+                    if (encodings.any { supportsEncoding.contains(it) }) {
+                        val encoding = encodings.first { supportsEncoding.contains(it) }
                         response.headers["Content-Encoding"] = encoding
                     }
 
