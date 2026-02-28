@@ -1,5 +1,6 @@
 import java.net.ServerSocket
 import java.nio.charset.Charset
+import java.util.concurrent.CompletableFuture
 
 fun main() {
     // You can use print statements as follows for debugging, they'll be visible when running tests.
@@ -16,23 +17,25 @@ fun main() {
     val handler = Handler()
 
     serverSocket.use {
-        val clientSocket = it.accept()
-        clientSocket.use {
-            println("Accepted connection from ${clientSocket.inetAddress.hostAddress}:${clientSocket.port}")
+        while (true) {
+            val clientSocket = it.accept()
+            CompletableFuture.runAsync {
+                clientSocket.use {
+                    println("Accepted connection from ${clientSocket.inetAddress.hostAddress}:${clientSocket.port}")
 
-            val input = clientSocket.getInputStream()
-            val output = clientSocket.getOutputStream()
-            val buffer = ByteArray(1024)
-            input.read(buffer)
-            val text = buffer.toString(Charset.defaultCharset())
+                    val input = clientSocket.getInputStream()
+                    val output = clientSocket.getOutputStream()
+                    val buffer = ByteArray(1024)
+                    input.read(buffer)
+                    val text = buffer.toString(Charset.defaultCharset())
 
-            val request = HttpRequest.fromString(text)
-            val response = handler.handle(request)
-            output.write(response.toString().toByteArray())
+                    val request = HttpRequest.fromString(text)
+                    val response = handler.handle(request)
+                    output.write(response.toString().toByteArray())
 
-            output.flush()
+                    output.flush()
+                }
+            }
         }
     }
-
-    println("accepted new connection")
 }
