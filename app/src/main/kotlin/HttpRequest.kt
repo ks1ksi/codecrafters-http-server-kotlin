@@ -1,5 +1,5 @@
 class HttpRequest(
-    val method: String,
+    val method: HttpMethod,
     val target: String,
     val headers: Map<String, String>,
     val body: String,
@@ -8,7 +8,7 @@ class HttpRequest(
 
     override fun toString() =
         buildString {
-            append("$method $target HTTP/1.1\r\n")
+            append("${method.name} $target HTTP/1.1\r\n")
             headers.forEach { (key, value) ->
                 append("$key: $value\r\n")
             }
@@ -30,7 +30,7 @@ class HttpRequest(
                     }
 
             return HttpRequest(
-                method = method,
+                method = HttpMethod.valueOf(method),
                 target = target,
                 headers = headers,
                 body = body,

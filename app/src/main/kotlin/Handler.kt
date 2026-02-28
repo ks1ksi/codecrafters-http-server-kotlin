@@ -5,11 +5,12 @@ class Handler(
     val directory: String,
 ) {
     val handlerMapping =
-        mapOf<String, (HttpRequest) -> HttpResponse>(
-            "/" to ::rootHandler,
-            "/echo/{message}" to ::echoHandler,
-            "/user-agent" to ::userAgentHandler,
-            "/files/{filePath}" to ::fileHandler,
+        mapOf<Pair<HttpMethod, String>, (HttpRequest) -> HttpResponse>(
+            Pair(HttpMethod.GET, "/") to ::rootHandler,
+            Pair(HttpMethod.GET, "/echo/{message}") to ::echoHandler,
+            Pair(HttpMethod.GET, "/user-agent") to ::userAgentHandler,
+            Pair(HttpMethod.GET, "/files/{filePath}") to ::fileHandler,
+            Pair(HttpMethod.POST, "/files/{filePath}") to ::fileUploadHandler,
         )
 
     fun rootHandler(httpRequest: HttpRequest): HttpResponse =
@@ -70,15 +71,44 @@ class Handler(
         )
     }
 
+    fun fileUploadHandler(httpRequest: HttpRequest): HttpResponse {
+        val path =
+            Path(
+                this.directory,
+                httpRequest.attributes.getOrDefault("filePath", ""),
+            )
+
+        println("File path: $path")
+
+        runCatching {
+            Files.write(path, httpRequest.body.toByteArray())
+        }.onFailure {
+            return HttpResponse.internalServerError()
+        }
+
+        return HttpResponse.created(
+            body = "",
+            headers = emptyMap(),
+        )
+    }
+
     fun handle(request: HttpRequest): HttpResponse {
-        val target = request.target
         // 1. Direct match
-        handlerMapping[target]?.let { handler ->
+        handlerMapping[
+            Pair(
+                request.method,
+                request.target,
+            ),
+        ]?.let { handler ->
             return handler(request)
         }
 
         // 2. Pattern match
-        for ((pattern, handler) in handlerMapping) {
+        for ((methodAndPattern, handler) in handlerMapping.filter {
+            it.key.first == request.method
+        }) {
+            val target = request.target
+            val pattern = methodAndPattern.second
             val patternParts = pattern.split("/")
             val targetParts = target.split("/")
             if (patternParts.size != targetParts.size) continue

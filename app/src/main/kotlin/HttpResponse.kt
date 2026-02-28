@@ -1,5 +1,5 @@
 class HttpResponse(
-    val statusCode: Int,
+    val statusCode: HttpStatusCode,
     val body: String,
     val headers: Map<String, String>,
 ) {
@@ -8,7 +8,16 @@ class HttpResponse(
             body: String = "",
             headers: Map<String, String> = emptyMap(),
         ) = HttpResponse(
-            statusCode = 200,
+            statusCode = HttpStatusCode.OK,
+            body = body,
+            headers = headers,
+        )
+
+        fun created(
+            body: String = "",
+            headers: Map<String, String> = emptyMap(),
+        ) = HttpResponse(
+            statusCode = HttpStatusCode.CREATED,
             body = body,
             headers = headers,
         )
@@ -17,7 +26,16 @@ class HttpResponse(
             body: String = "",
             headers: Map<String, String> = emptyMap(),
         ) = HttpResponse(
-            statusCode = 404,
+            statusCode = HttpStatusCode.NOT_FOUND,
+            body = body,
+            headers = headers,
+        )
+
+        fun internalServerError(
+            body: String = "",
+            headers: Map<String, String> = emptyMap(),
+        ) = HttpResponse(
+            statusCode = HttpStatusCode.INTERNAL_SERVER_ERROR,
             body = body,
             headers = headers,
         )
@@ -25,19 +43,11 @@ class HttpResponse(
 
     override fun toString() =
         buildString {
-            append("HTTP/1.1 $statusCode ${statusMessage(statusCode)}\r\n")
+            append("HTTP/1.1 ${statusCode.code} ${statusCode.name}\r\n")
             headers.forEach { (key, value) ->
                 append("$key: $value\r\n")
             }
             append("\r\n")
             append(body)
-        }
-
-    private fun statusMessage(code: Int): String =
-        when (code) {
-            200 -> "OK"
-            404 -> "Not Found"
-            500 -> "Internal Server Error"
-            else -> "Unknown Status"
         }
 }
