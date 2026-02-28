@@ -47,6 +47,10 @@ class Handler {
 
         println("File path: $path")
 
+        if (!Files.exists(path) || Files.isDirectory(path)) {
+            return HttpResponse.notFound()
+        }
+
         return HttpResponse.ok(
             body =
                 Files.readAllBytes(path).toString(
