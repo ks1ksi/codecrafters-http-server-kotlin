@@ -1,55 +1,55 @@
 class HttpResponse(
     val statusCode: HttpStatusCode,
     val headers: MutableMap<String, String>,
-    var body: String,
+    var body: ByteArray,
 ) {
     companion object {
         fun ok(
-            body: String = "",
+            bodyBytes: ByteArray = ByteArray(0),
             headers: MutableMap<String, String> = HashMap(),
-        ) = HttpResponse(
-            statusCode = HttpStatusCode.OK,
-            body = body,
-            headers = headers,
-        )
+        ) = HttpResponse(HttpStatusCode.OK, headers, bodyBytes)
 
         fun created(
-            body: String = "",
+            bodyBytes: ByteArray = ByteArray(0),
             headers: MutableMap<String, String> = HashMap(),
-        ) = HttpResponse(
-            statusCode = HttpStatusCode.CREATED,
-            body = body,
-            headers = headers,
-        )
+        ) = HttpResponse(HttpStatusCode.CREATED, headers, bodyBytes)
 
         fun notFound(
-            body: String = "",
+            bodyBytes: ByteArray = ByteArray(0),
             headers: MutableMap<String, String> = HashMap(),
-        ) = HttpResponse(
-            statusCode = HttpStatusCode.NOT_FOUND,
-            body = body,
-            headers = headers,
-        )
+        ) = HttpResponse(HttpStatusCode.NOT_FOUND, headers, bodyBytes)
+
+        fun badRequest(
+            bodyBytes: ByteArray = ByteArray(0),
+            headers: MutableMap<String, String> = HashMap(),
+        ) = HttpResponse(HttpStatusCode.BAD_REQUEST, headers, bodyBytes)
 
         fun internalServerError(
-            body: String = "",
+            bodyBytes: ByteArray = ByteArray(0),
             headers: MutableMap<String, String> = HashMap(),
-        ) = HttpResponse(
-            statusCode = HttpStatusCode.INTERNAL_SERVER_ERROR,
-            body = body,
-            headers = headers,
-        )
+        ) = HttpResponse(HttpStatusCode.INTERNAL_SERVER_ERROR, headers, bodyBytes)
     }
 
-    fun getBytes() = toString().toByteArray()
+    fun getBytes(): ByteArray {
+        val headerBytes =
+            buildString {
+                append("HTTP/1.1 ${statusCode.code} ${statusCode.description}\r\n")
+                headers.forEach { (key, value) ->
+                    append("$key: $value\r\n")
+                }
+                append("\r\n")
+            }.toByteArray(Charsets.UTF_8)
 
-    override fun toString() =
+        return headerBytes + body
+    }
+
+    override fun toString(): String =
         buildString {
             append("HTTP/1.1 ${statusCode.code} ${statusCode.description}\r\n")
             headers.forEach { (key, value) ->
                 append("$key: $value\r\n")
             }
             append("\r\n")
-            append(body)
+            append(String(body, Charsets.UTF_8))
         }
 }

@@ -1,5 +1,4 @@
 import java.net.ServerSocket
-import java.nio.charset.Charset
 import java.util.concurrent.CompletableFuture
 
 fun main(args: Array<String>) {
@@ -40,19 +39,13 @@ fun main(args: Array<String>) {
                         val output = clientSocket.getOutputStream()
                         val buffer = ByteArray(1024)
                         val size = input.read(buffer)
-                        val text =
-                            String(
-                                buffer,
-                                0,
-                                size,
-                                Charset.forName("UTF-8"),
-                            )
+                        val bytes = buffer.copyOfRange(0, size)
 
-                        val request = HttpRequest.fromString(text)
+                        val request = HttpRequest.fromByteArray(bytes)
                         println("request: $request")
 
                         val response = handler.handle(request)
-                        println("response: $response")
+                        println("response: $response.to")
 
                         output.write(response.getBytes())
                         output.flush()

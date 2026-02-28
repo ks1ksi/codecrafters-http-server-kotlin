@@ -56,13 +56,12 @@ class GeneralHandler(
 
     private fun rootHandler(httpRequest: HttpRequest): HttpResponse =
         HttpResponse.ok(
-            body = "",
             headers = mutableMapOf("Content-Type" to "text/plain"),
         )
 
     private fun echoHandler(httpRequest: HttpRequest): HttpResponse =
         HttpResponse.ok(
-            body = httpRequest.attributes.getOrDefault("message", ""),
+            bodyBytes = httpRequest.attributes.getOrDefault("message", "").toByteArray(),
             headers =
                 mutableMapOf(
                     "Content-Type" to "text/plain",
@@ -75,13 +74,13 @@ class GeneralHandler(
         )
 
     private fun userAgentHandler(httpRequest: HttpRequest): HttpResponse {
-        val body = httpRequest.headers.getOrDefault("User-Agent", "")
+        val bodyBytes = httpRequest.headers.getOrDefault("User-Agent", "").toByteArray()
         return HttpResponse.ok(
-            body = body,
+            bodyBytes = bodyBytes,
             headers =
                 mutableMapOf(
                     "Content-Type" to "text/plain",
-                    "Content-Length" to body.length.toString(),
+                    "Content-Length" to bodyBytes.size.toString(),
                 ),
         )
     }
@@ -100,10 +99,7 @@ class GeneralHandler(
         }
 
         return HttpResponse.ok(
-            body =
-                Files.readAllBytes(path).toString(
-                    Charsets.UTF_8,
-                ),
+            bodyBytes = Files.readAllBytes(path),
             headers =
                 mutableMapOf(
                     "Content-Type" to "application/octet-stream",
@@ -122,7 +118,7 @@ class GeneralHandler(
         println("File path: $path")
 
         runCatching {
-            Files.write(path, httpRequest.body.toByteArray())
+            Files.write(path, httpRequest.body)
         }.onFailure {
             return HttpResponse.internalServerError()
         }

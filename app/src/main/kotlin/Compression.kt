@@ -3,24 +3,24 @@ import java.io.ByteArrayOutputStream
 import java.util.zip.GZIPInputStream
 import java.util.zip.GZIPOutputStream
 
-fun gzipCompress(input: String): ByteArray {
+fun gzipCompress(input: ByteArray): ByteArray {
     val outputStream = ByteArrayOutputStream()
-    GZIPOutputStream(outputStream).use { it.write(input.toByteArray()) }
+    GZIPOutputStream(outputStream).use { it.write(input) }
     return outputStream.toByteArray()
 }
 
-fun gzipDecompress(input: ByteArray): String {
+fun gzipDecompress(input: ByteArray): ByteArray {
     val inputStream = ByteArrayInputStream(input)
-    GZIPInputStream(inputStream).use { return it.bufferedReader().readText() }
+    GZIPInputStream(inputStream).use { return it.bufferedReader().readText().toByteArray(Charsets.UTF_8) }
 }
 
-fun getEncodingFunction(encoding: String): ((String) -> ByteArray)? =
+fun getEncodingFunction(encoding: String): ((ByteArray) -> ByteArray)? =
     when (encoding) {
         "gzip" -> ::gzipCompress
         else -> null
     }
 
-fun getDecodingFunction(encoding: String): ((ByteArray) -> String)? =
+fun getDecodingFunction(encoding: String): ((ByteArray) -> ByteArray)? =
     when (encoding) {
         "gzip" -> ::gzipDecompress
         else -> null
@@ -44,7 +44,7 @@ class GzipCompressProxyHandler(
 
         if (encodingType != null) {
             response.body =
-                getEncodingFunction(encodingType)?.invoke(response.body)?.let { String(it) } ?: response.body
+                getEncodingFunction(encodingType)?.invoke(response.body) ?: response.body
             response.headers["Content-Encoding"] = encodingType
         }
 
