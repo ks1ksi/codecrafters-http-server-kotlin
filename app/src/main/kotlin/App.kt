@@ -43,14 +43,27 @@ fun main(args: Array<String>) {
                         while (true) {
                             val size = input.read(buffer)
                             if (size == -1) {
-                                println("Client ${clientSocket.inetAddress.hostAddress}:${clientSocket.port} closed the connection")
+                                println(
+                                    "Client ${clientSocket.inetAddress.hostAddress}:${clientSocket.port} closed the connection",
+                                )
                                 break
                             }
                             val bytes = buffer.copyOfRange(0, size)
                             val request = HttpRequest.fromByteArray(bytes)
+
                             println("request: $request")
                             val response = handler.handle(request)
                             println("response: $response.to")
+
+                            if (request.headers["Connection"]?.lowercase() == "close") {
+                                println(
+                                    "Client ${clientSocket.inetAddress.hostAddress}:${clientSocket.port} requested to close the connection",
+                                )
+                                response.headers["Connection"] = "close"
+                                output.write(response.getBytes())
+                                output.flush()
+                                break
+                            }
 
                             output.write(response.getBytes())
                             output.flush()
