@@ -33,22 +33,28 @@ fun main(args: Array<String>) {
             CompletableFuture.runAsync {
                 runCatching {
                     clientSocket.use {
+                        clientSocket.soTimeout = 5000
                         println("Accepted connection from ${clientSocket.inetAddress.hostAddress}:${clientSocket.port}")
 
                         val input = clientSocket.getInputStream()
                         val output = clientSocket.getOutputStream()
                         val buffer = ByteArray(1024)
-                        val size = input.read(buffer)
-                        val bytes = buffer.copyOfRange(0, size)
 
-                        val request = HttpRequest.fromByteArray(bytes)
-                        println("request: $request")
+                        while (true) {
+                            val size = input.read(buffer)
+                            if (size == -1) {
+                                println("Client ${clientSocket.inetAddress.hostAddress}:${clientSocket.port} closed the connection")
+                                break
+                            }
+                            val bytes = buffer.copyOfRange(0, size)
+                            val request = HttpRequest.fromByteArray(bytes)
+                            println("request: $request")
+                            val response = handler.handle(request)
+                            println("response: $response.to")
 
-                        val response = handler.handle(request)
-                        println("response: $response.to")
-
-                        output.write(response.getBytes())
-                        output.flush()
+                            output.write(response.getBytes())
+                            output.flush()
+                        }
                     }
                 }.onFailure { e ->
                     println("Error handling client connection: ${e.message}")
